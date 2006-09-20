@@ -1,0 +1,16 @@
+//              ---- arch-init.h ----
+// this source code (making up part of initldr)
+// is copyright 2006 ScottNZ LTD, ALL RIGHTS RESERVED
+// this code is covered by the BGL (BFOS Global License)
+
+int early_init(void);
+int cpuid_init(void);
+int phys_init(void);
+int paging_init(void);
+int apic_init(void);
+int init_ap_apic(void);
+int init_aps(void); // returns how many it started
+
+extern struct cpu_s cpus[MAX_CPUS];
+extern volatile unsigned int smp_cpu_booted;
+extern unsigned int next_kstack; // the stack that a processor starts with

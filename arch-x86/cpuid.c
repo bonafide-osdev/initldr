@@ -1,0 +1,36 @@
+//              ---- cpuid.c ----
+// this source code (making up part of initldr)
+// is copyright 2006 ScottNZ LTD, ALL RIGHTS RESERVED
+// this code is covered by the BGL (BFOS Global License)
+
+#include "all.h"
+#include "arch-all.h"
+
+static unsigned int cpuid_flags = 0;
+
+static unsigned int read_eflags(void){
+	unsigned int result;
+	__asm__ volatile("pushfl; popl %0" : "=r"(result));
+	return result;
+}
+
+static void write_eflags(unsigned int u){
+	__asm__ volatile("pushl %0; popfl" :: "r"(u) : "cc");
+}
+
+// (it has cpuid if the ID flag can be changed)
+static int check_cpuid(void){
+	unsigned int orig_eflags = read_eflags();
+	write_eflags(orig_eflags ^ (1 << 21));
+	return (read_eflags() != orig_eflags) ? 1 : 0;
+}
+
+int cpuid_init(void){
+	if(!check_cpuid()){
+		return 0;
+	}
+	unsigned int eax = 1, ebx, ecx;
+	__asm__ volatile("cpuid" : "+a"(eax), "=b"(ebx), "=c"(ecx), "=d"(cpuid_flags));
+	debug_printf("cpuid flags: 0x%x\n", cpuid_flags);
+	return 1;
+}

@@ -1,0 +1,35 @@
+//              ---- main.c ----
+// this source code (making up part of initldr)
+// is copyright 2006 ScottNZ LTD, ALL RIGHTS RESERVED
+// this code is covered by the BGL (BFOS Global License)
+
+#include "all.h"
+#include "arch-all.h"
+
+static unsigned int kernel_stack1[1024];
+unsigned int next_kstack = (unsigned int)&kernel_stack1[1024]; // (start.s uses it)
+
+void halt(void){
+	while(1){
+		__asm__ volatile("cli; hlt");
+	}
+}
+
+void entry(void){
+	debug_printf("BP: Hello, World\n");
+	if(!early_init()){ // do the basic stuff
+		debug_printf("BP: early_init failed\n");
+	}else{
+		main();
+	}
+	halt();
+}
+
+void smp_entry(void){
+	// (not with printf: only one processor can use that)
+	for(const char *c = "AP: Hello, World\n"; *c != '\0'; c++){
+		arch_putc(*c);
+	}
+	smp_cpu_booted = 1;
+	halt();
+}
