@@ -21,6 +21,9 @@ void entry(void){
 		debug_printf("BP: early_init failed\n");
 	}else{
 		main();
+		load_kernel();
+		print_pd();
+		// (the kernel isn't started yet)
 	}
 	halt();
 }

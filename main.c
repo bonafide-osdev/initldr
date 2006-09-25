@@ -6,7 +6,5 @@
 #include "all.h"
 
 int main(void){
-
-	// (there's no kernel to load yet)
 	return 0;
 }

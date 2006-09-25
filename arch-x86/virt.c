@@ -49,3 +49,18 @@ int paging_map(unsigned int virt, unsigned int phys, unsigned int mode){
 	page_table[idx_table] = phys | mode; // map in the new page
 	return 1;
 }
+
+void print_pd(void){
+	for(int i = 0; i < 1023; i++){ // (the last one is itself)
+		if(!(kernel_pd[i] & PRESENT)){
+			continue;
+		}
+		debug_printf("kernel_pd[%i] = 0x%x\n", i, kernel_pd[i]);
+		unsigned int *page_table = (unsigned int *)(kernel_pd[i] & PAGE_MASK);
+		for(int j = 0; j < 1024; j++){
+			if(page_table[j] & PRESENT){
+				debug_printf("pt[%i] = 0x%x\n", j, page_table[j]);
+			}
+		}
+	}
+}

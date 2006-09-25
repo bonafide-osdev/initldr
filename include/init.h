@@ -11,3 +11,6 @@ void halt(void) __attribute__((noreturn));
 
 // the main organiser of the startup
 int main(void);
+
+// make sure the kernel will be mapped in
+void load_kernel(void);
