@@ -6,5 +6,6 @@
 #include "all.h"
 
 int main(void){
+	init_phys_map();
 	return 0;
 }

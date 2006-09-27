@@ -51,7 +51,7 @@ int paging_map(unsigned int virt, unsigned int phys, unsigned int mode){
 }
 
 void print_pd(void){
-	for(int i = 0; i < 1023; i++){ // (the last one is itself)
+	for(int i = 0; i < 1021; i++){ // (the last ones are it and init_phys_map's: that's all of memory)
 		if(!(kernel_pd[i] & PRESENT)){
 			continue;
 		}

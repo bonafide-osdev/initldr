@@ -4,7 +4,7 @@
 // this code is covered by the BGL (BFOS Global License)
 
 #define PAGE_SIZE 4096
-#define MAX_CPUS 14 // (each one needs a page of the boot memory: see phys.c)
+#define MAX_CPUS 16
 
 struct cpu_s {
 	unsigned int id; // its apic's
@@ -12,12 +12,6 @@ struct cpu_s {
 };
 
 struct system_s {
-	unsigned int phys_start;
-	unsigned int phys_stop;
-	unsigned int used_start;
-	unsigned int used_stop;
-	unsigned int modules_start;
-	unsigned int modules_stop;
 	struct cpu_s *cpus;
 	unsigned int cpu_c; // how many of cpus there are
 	unsigned int pd;

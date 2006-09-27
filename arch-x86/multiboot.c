@@ -9,16 +9,9 @@
 struct multiboot_s *mb_info;
 
 void init_multiboot(void){
-	system.phys_stop = system.phys_start + mb_info->mem_upper * 1024; // (it's in KB, from the first meg)
 	if(!(mb_info->flags & (1 << 3))){
 		mb_info->module_count = 0; // (it doesn't say)
 	}
-	if(mb_info->module_count <= 2){
-		system.modules_start = system.modules_stop = 0x0;
-		return;
-	}
-	system.modules_start = mb_info->modules[2].module_start;
-	system.modules_stop = mb_info->modules[mb_info->module_count - 1].module_end;
 }
 
 #define KERNEL_MAGIC 0x141110D7

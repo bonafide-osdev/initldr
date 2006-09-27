@@ -9,7 +9,6 @@
 struct system_s system;
 
 int early_init(void){
-	system.phys_start = 0x100000;
 	system.apic = 0x0; // none atm
 	system.ioapic = 0x0; // none atm
 	system.cpus = cpus;
