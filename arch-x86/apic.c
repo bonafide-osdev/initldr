@@ -8,7 +8,7 @@
 
 static volatile unsigned int *local_apic = 0; // base address of the local apic chip (in physical mem)
 static struct mp_flt_struct *mp_config; // stores info about multi-processor stuff
-static unsigned char irq_redirect[16]; // which pin of the ioapic each irq is on
+unsigned char irq_redirect[16]; // which pin of the ioapic each irq is on
 
 static inline void apic_write(unsigned int offset,unsigned int value){
 	local_apic[offset/4] = value;
@@ -43,7 +43,6 @@ static unsigned int __attribute__((section("init"))) apic_find(void){ // find th
 static void __attribute__((section("init"))) apic_config(void){ // setup the apic just how we like it
 	apic_write(APIC_SIVR, 0x1ff); // enable the apic and connect to idt entry 0xff
 
-	// apic_write(APIC_LVT_T, 0xf0); // connects the timer to 0xf0 (we dont use this yet)
 	apic_write(APIC_LINT0, 0xf1); // connect LINT0 to idt entry 0xf1
 	
 	apic_write(APIC_LINT1, 0xf2); // connect LINT1 to idt entry 0xf2
@@ -107,6 +106,7 @@ static void apic_setup_devs(void){
 				if(system.cpu_c < MAX_CPUS){
 					debug_printf("CPU%i: apic_id %x apic_ver %x cpu_info %x\n", system.cpu_c, mp_pe->apic_id, mp_pe->apic_version, mp_pe->cpu_flags);
 					cpus[system.cpu_c].id = mp_pe->apic_id;
+					cpus[system.cpu_c].cpuflag = mp_pe->feature_flags;
 					cpus[system.cpu_c].boot = (mp_pe->cpu_flags & 0x02) ? 1 : 0;
 					system.cpu_c++;
 				}
@@ -140,6 +140,12 @@ static void apic_setup_devs(void){
 	}
 }
 
+static void apic_set_timer(void){
+	apic_write(APIC_DCR, 0xB); // count at the speed of the bus
+	apic_write(APIC_LVT_T, 0x20000 | 0xf0); // connects the timer to 0xf0, again and again
+	apic_write(APIC_ICR, 0xFFFFFF); // guess that 2^24-1 = the right timer spacing
+}
+
 int apic_init(void){
 	if(!apic_find()){
 		debug_printf("No APIC found so SMP will be broken if we carry on\n");
@@ -149,6 +155,7 @@ int apic_init(void){
 	apic_config(); // setup the apic
 	debug_printf("APIC: ready, moving to configure the devices\n");
 	apic_setup_devs(); // setup the apic devices (CPU's, IOAPIC's, BUS's, etc)
+	apic_set_timer();
 	return 1;
 }
 

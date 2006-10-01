@@ -82,6 +82,23 @@ newgdt:
  
 	jmp entry
 
+; void enter_kernel(unsigned int pd, unsigned int stack, unsigned int start,
+;	struct initldr_s *info): switch paging on, and start the kernel, with
+; info in ebx. (This has to be in the page that migrate_system maps)
+align 64
+global enter_kernel
+enter_kernel:
+	mov eax, [esp + 4]
+	mov edx, [esp + 8]
+	mov ecx, [esp + 12]
+	mov ebx, [esp + 16]
+	mov cr3, eax
+	mov eax, cr0
+	or eax, 0x80000000
+	mov cr0, eax
+	mov esp, edx
+	jmp ecx
+
 ; Set a GDT entry to some base
 ; Input: EAX = base, EDX = gdt address, ECX = index. Destroys EAX.
 global set_gdt_base

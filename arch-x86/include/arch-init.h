@@ -12,5 +12,6 @@ int init_ap_apic(void);
 int init_aps(void); // returns how many it started
 
 extern struct cpu_s cpus[MAX_CPUS];
+extern unsigned char irq_redirect[16];
 extern volatile unsigned int smp_cpu_booted;
 extern unsigned int next_kstack; // the stack that a processor starts with

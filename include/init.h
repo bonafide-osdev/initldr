@@ -12,5 +12,9 @@ void halt(void) __attribute__((noreturn));
 // the main organiser of the startup
 int main(void);
 
-// make sure the kernel will be mapped in
-void load_kernel(void);
+// make sure the kernel will be mapped in (0 if it can't be)
+int load_kernel(void);
+// make sure the system is ready: collect what the kernel has to know
+void migrate_system(void);
+// im outta here, kernel time
+void call_kernel(void) __attribute__((noreturn));
