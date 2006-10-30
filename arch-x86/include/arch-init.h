@@ -3,6 +3,7 @@
 // is copyright 2006 ScottNZ LTD, ALL RIGHTS RESERVED
 // this code is covered by the BGL (BFOS Global License)
 
+void debug_serial(void); // set up the serial port, which what's printed goes to
 int early_init(void);
 int cpuid_init(void);
 int phys_init(void);

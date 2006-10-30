@@ -16,6 +16,7 @@ void halt(void){
 }
 
 void entry(void){
+	debug_serial();
 	debug_printf("BP: Hello, World\n");
 	if(!early_init()){ // do the basic stuff
 		debug_printf("BP: early_init failed\n");
