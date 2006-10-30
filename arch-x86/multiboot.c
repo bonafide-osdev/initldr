@@ -119,9 +119,11 @@ void migrate_system(void){
 		}
 	}
 
-	// enter_kernel is running when paging starts
+	// enter_kernel is running when paging starts. (It isn't writable, so that the
+	// kernel can tell it from the info pages: it can free those, but not this,
+	// as the other processors are still in here)
 	unsigned int code = (unsigned int)enter_kernel & PAGE_MASK;
-	paging_map(code, code, PRESENT | WRITABLE);
+	paging_map(code, code, PRESENT);
 
 	// (nothing's allocated after this)
 	mbsys->phys_stack = stackp();
