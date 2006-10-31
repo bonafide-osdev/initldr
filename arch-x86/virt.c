@@ -21,7 +21,17 @@ int paging_init(void){
 	return 1;
 }
 
-int paging_map(unsigned int virt, unsigned int phys, unsigned int mode){
+int paging_map_table(pointer virt, unsigned int table){
+	unsigned int idx_dir = virt / 0x400000;
+	if(kernel_pd[idx_dir] & PRESENT){
+		debug_printf("ERROR: cannot remap page tables in this mode\n");
+		return 0;
+	}
+	kernel_pd[idx_dir] = table | PRESENT | WRITABLE;
+	return 1;
+}
+
+int paging_map(pointer virt, pointer phys, unsigned int mode){
 	unsigned int idx_dir = virt / 0x400000;
 	unsigned int idx_table = (virt % 0x400000) / 0x1000;
 	

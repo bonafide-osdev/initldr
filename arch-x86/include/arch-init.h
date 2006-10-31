@@ -7,6 +7,7 @@ void debug_serial(void); // set up the serial port, which what's printed goes to
 int early_init(void);
 int cpuid_init(void);
 int cpuid_check_flag(unsigned int bit);
+int cpuid_is_64bit(void);
 int phys_init(void);
 int paging_init(void);
 int apic_init(void);

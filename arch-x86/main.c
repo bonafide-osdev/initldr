@@ -17,7 +17,15 @@ void halt(void){
 
 void entry(void){
 	debug_serial();
+#ifdef ARCH_AMD64
+	debug_printf("BP: Hello, World (AMD64)\n");
+	if(!cpuid_is_64bit()){
+		debug_printf("YOU FAILED, GET A 64bit CPU\n");
+		halt();
+	}
+#else
 	debug_printf("BP: Hello, World\n");
+#endif
 	if(!early_init()){ // do the basic stuff
 		debug_printf("BP: early_init failed\n");
 	}else{

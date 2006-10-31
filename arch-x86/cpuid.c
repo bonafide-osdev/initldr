@@ -30,6 +30,20 @@ int cpuid_check_flag(unsigned int bit){
 	return (cpuid_flags >> bit) & 1;
 }
 
+int cpuid_is_64bit(void){
+	unsigned int eax = 0x80000000, ebx, ecx, edx;
+	if(!check_cpuid()){
+		return 0;
+	}
+	__asm__ volatile("cpuid" : "+a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx));
+	if(eax < 0x80000001){
+		return 0; // (it doesn't have the one that says)
+	}
+	eax = 0x80000001;
+	__asm__ volatile("cpuid" : "+a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx));
+	return (edx >> 29) & 1;
+}
+
 int cpuid_init(void){
 	if(!check_cpuid()){
 		return 0;

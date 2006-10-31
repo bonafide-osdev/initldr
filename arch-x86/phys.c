@@ -14,9 +14,11 @@
 #define BOOT_PAGES 16 // (enough until there's memory from add_page)
 static unsigned int boot_phys[1024 * (BOOT_PAGES + 1)]; // (extra page for alignment)
 
-static unsigned int *refpages;
-static unsigned int *stackpages;
-static unsigned int *stackpg; // the page of the stack that its top is in
+static pointer *refpages;
+static pointer *stackpages;
+static pointer *stackpg; // the page of the stack that its top is in
+#define REFS (PAGE_SIZE / sizeof(unsigned int)) // how many counts are in a page
+#define STACK_PAGES (STACK_TABLES * TABLE_ENTRIES)
 static unsigned int currstackpg; // which one that is
 static unsigned int currstackidx; // the last page that was put on it
 
@@ -28,24 +30,24 @@ static void clear_page(unsigned int page){
 
 // Where the count of a page's references is
 static unsigned int *ref(unsigned int page){
-	unsigned int refpage = page / PAGE_SIZE / 1024;
+	unsigned int refpage = page / PAGE_SIZE / REFS;
 	if(refpages[refpage] == 0){
 		unsigned int new = phys_alloc();
 		clear_page(new);
 		refpages[refpage] = new | PRESENT | WRITABLE;
 	}
-	return (unsigned int *)(refpages[refpage] & PAGE_MASK) + (page / PAGE_SIZE) % 1024;
+	return (unsigned int *)((unsigned int)refpages[refpage] & PAGE_MASK) + (page / PAGE_SIZE) % REFS;
 }
 
 unsigned int phys_alloc(void){
-	if(currstackidx == 1024){
-		if(currstackpg >= 1023){
+	if(currstackidx == TABLE_ENTRIES){
+		if(currstackpg >= STACK_PAGES - 1){
 			debug_printf("ERROR: out of memory!\n");
 			halt();
 		}
 		currstackpg++;
 		currstackidx = 0;
-		stackpg = (unsigned int *)(stackpages[currstackpg] & PAGE_MASK);
+		stackpg = (pointer *)((unsigned int)stackpages[currstackpg] & PAGE_MASK);
 	}
 	unsigned int page = stackpg[currstackidx++];
 	(*ref(page))++;
@@ -54,7 +56,7 @@ unsigned int phys_alloc(void){
 
 // There's a page that can be used
 static void add_page(unsigned int page){
-	unsigned int refpage = page / PAGE_SIZE / 1024;
+	unsigned int refpage = page / PAGE_SIZE / REFS;
 	if(refpages[refpage] == 0){
 		// Use the page for book-keeping.
 		clear_page(page);
@@ -67,8 +69,8 @@ static void add_page(unsigned int page){
 		clear_page(page);
 		currstackpg--;
 		stackpages[currstackpg] = page | PRESENT | WRITABLE;
-		stackpg = (unsigned int *)page;
-		currstackidx = 1024;
+		stackpg = (pointer *)page;
+		currstackidx = TABLE_ENTRIES;
 		*ref(page) = 1;
 		return;
 	}
@@ -91,17 +93,20 @@ int phys_init(void){
 
 	unsigned int boot_first = ((unsigned int)boot_phys + PAGE_SIZE - 1) & PAGE_MASK;
 	unsigned int boot_end = boot_first + BOOT_PAGES * PAGE_SIZE;
-	refpages = (unsigned int *)boot_first;
-	stackpages = (unsigned int *)(boot_first + PAGE_SIZE);
-	clear_page((unsigned int)refpages);
-	clear_page((unsigned int)stackpages);
-	currstackpg = 1024;
+	unsigned int tables_end = boot_first + (REF_TABLES + STACK_TABLES) * PAGE_SIZE;
+	refpages = (pointer *)boot_first;
+	stackpages = (pointer *)(boot_first + REF_TABLES * PAGE_SIZE);
+	for(i = boot_first; i < tables_end; i += PAGE_SIZE){
+		clear_page(i);
+	}
+	currstackpg = STACK_PAGES;
 	currstackidx = 0;
-	for(i = boot_first + 2 * PAGE_SIZE; i < boot_end; i += PAGE_SIZE){
+	for(i = tables_end; i < boot_end; i += PAGE_SIZE){
 		add_page(i);
 	}
-	*ref((unsigned int)refpages) = 1;
-	*ref((unsigned int)stackpages) = 1;
+	for(i = boot_first; i < tables_end; i += PAGE_SIZE){
+		*ref(i) = 1;
+	}
 
 	// What's there already is in use: the BIOS's memory, initldr and the modules
 	for(i = 0; i < mem_bottom; i += PAGE_SIZE){
@@ -115,12 +120,16 @@ int phys_init(void){
 	return mem_bottom < mem_top;
 }
 
-unsigned int stackp(void){
-	return PHYS_STACK + (currstackpg * 1024 + currstackidx) * 4;
+pointer stackp(void){
+	return PHYS_STACK + (currstackpg * TABLE_ENTRIES + currstackidx) * sizeof(pointer);
 }
 
 void init_phys_map(void){
-	// (the page directory is its own last page table, so this puts them in it)
-	paging_map(0xFFC00000 + PHYS_REF / 1024, (unsigned int)refpages, PRESENT | WRITABLE);
-	paging_map(0xFFC00000 + PHYS_STACK / 1024, (unsigned int)stackpages, PRESENT | WRITABLE);
+	unsigned int i;
+	for(i = 0; i < REF_TABLES; i++){
+		paging_map_table(PHYS_REF + i * TABLE_ENTRIES * PAGE_SIZE, (unsigned int)refpages + i * PAGE_SIZE);
+	}
+	for(i = 0; i < STACK_TABLES; i++){
+		paging_map_table(PHYS_STACK + i * TABLE_ENTRIES * PAGE_SIZE, (unsigned int)stackpages + i * PAGE_SIZE);
+	}
 }
