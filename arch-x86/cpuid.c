@@ -25,6 +25,11 @@ static int check_cpuid(void){
 	return (read_eflags() != orig_eflags) ? 1 : 0;
 }
 
+// Does the processor have the feature that's this bit ?
+int cpuid_check_flag(unsigned int bit){
+	return (cpuid_flags >> bit) & 1;
+}
+
 int cpuid_init(void){
 	if(!check_cpuid()){
 		return 0;

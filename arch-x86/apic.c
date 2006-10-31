@@ -147,7 +147,8 @@ static void apic_set_timer(void){
 }
 
 int apic_init(void){
-	if(!apic_find()){
+	// (the BIOS can describe one that the processor doesn't have)
+	if(!cpuid_check_flag(9) || !apic_find()){
 		debug_printf("No APIC found so SMP will be broken if we carry on\n");
 		return 0;
 	}
