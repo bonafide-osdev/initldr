@@ -129,6 +129,8 @@ void migrate_system(void){
 	mbsys->phys_stack = stackp();
 }
 
+volatile unsigned int kernel_ready = 0;
+
 void call_kernel(void){
 	unsigned int i = 0;
 	const struct mb_cpu_s *kcpus = (struct mb_cpu_s *)(unsigned int)mbsys->cpus;
@@ -137,5 +139,16 @@ void call_kernel(void){
 	}
 	debug_printf("entering the kernel @ " PTR_FMT " (kernel base = " PTR_FMT ") with stack = " PTR_FMT ", mbsys = 0x%x\n",
 		PTR_ARG(kh.startbp), PTR_ARG(kh.start), PTR_ARG(kcpus[i].stack), (unsigned int)mbsys);
+	kernel_ready = 1;
 	enter_kernel(mbsys->kpgdir, kcpus[i].stack, kh.startbp, mbsys);
+}
+
+void smp_call_kernel(void){
+	const struct mb_cpu_s *kcpus = (struct mb_cpu_s *)(unsigned int)mbsys->cpus;
+	for(unsigned int i = 0; i < mbsys->cpuc && kh.startap != 0; i++){
+		if(kcpus[i].id == apic_cpu_id()){
+			enter_kernel(mbsys->kpgdir, kcpus[i].stack, kh.startap, mbsys);
+		}
+	}
+	halt(); // (the kernel doesn't want it)
 }

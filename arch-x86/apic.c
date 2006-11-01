@@ -160,6 +160,10 @@ int apic_init(void){
 	return 1;
 }
 
+unsigned int apic_cpu_id(void){
+	return apic_read(APIC_ID) >> 24;
+}
+
 int init_ap_apic(void){
 	apic_config(); // setup the apic
 	return 1;

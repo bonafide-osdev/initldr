@@ -12,9 +12,11 @@ int phys_init(void);
 int paging_init(void);
 int apic_init(void);
 int init_ap_apic(void);
+unsigned int apic_cpu_id(void); // of the one that this runs on
 int init_aps(void); // returns how many it started
 
 extern struct cpu_s cpus[MAX_CPUS];
 extern unsigned char irq_redirect[16];
 extern volatile unsigned int smp_cpu_booted;
+extern volatile unsigned int kernel_ready; // the other processors can start in it
 extern unsigned int next_kstack; // the stack that a processor starts with

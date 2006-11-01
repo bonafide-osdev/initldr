@@ -18,7 +18,7 @@ header:
 	dq edata
 	dq end
 	dq start
-	dq 0 ; (initldr doesn't start the other processors in the kernel yet)
+	dq start_ap
 
 start:
 	lea rsi, [rel msg_hello] ; (the stack's there if this returns)
@@ -32,6 +32,7 @@ start:
 	lea rsi, [rel msg_bss]
 	jne fail
 	mov qword [rel end - 8], rsp
+	mov dword [rel checked], 1
 
 	; Each page on the stack of free ones is one, only once: use its count
 	mov rsi, [rbx] ; phys_stack
@@ -80,6 +81,16 @@ start:
 	lea rsi, [rel msg_cpus]
 	call print
 
+	; The other processors get here too, each with a stack of its own
+.wait:
+	pause
+	mov rcx, [rel arrived]
+	inc rcx
+	cmp rcx, [rbx + 24]
+	jb .wait
+	lea rsi, [rel msg_arrived]
+	call print
+
 	; The modules
 	mov r10d, [rbx + 40] ; modc
 	mov r11, [rbx + 48] ; mods
@@ -106,6 +117,19 @@ stop:
 	hlt
 	jmp .halt
 
+start_ap:
+	pause
+	cmp dword [rel checked], 0 ; (this changes the bss)
+	je start_ap
+	push rax ; (each one's stack is another page)
+	mov rax, rsp
+	shr rax, 12
+	sub eax, 0xFE400
+	lock bts [rel stacks], eax
+	jc stop.halt ; (it's being used: so this isn't counted)
+	lock inc qword [rel arrived]
+	jmp stop.halt
+
 ; print the string at rsi
 print:
 	lodsb
@@ -131,9 +155,11 @@ print_number:
 	out 0xE9, al
 	ret
 
+checked: dd 0
 msg_hello: db "TEST: this is 64-bit", 10, 0
 msg_pages: db " pages free", 10, 0
 msg_cpus: db " processors", 10, 0
+msg_arrived: db "they're all here", 10, 0
 msg_module: db " is a module", 10, 0
 msg_done: db "TEST: OK", 10, 0
 msg_bss: db "the bss isn't clear", 0
@@ -143,5 +169,8 @@ msg_failed: db ": FAILED", 10, 0
 
 edata:
 absolute edata
-	resb 10000
+	resb 5000
+arrived: resq 1
+stacks: resq 1
+	resb 5000
 end:

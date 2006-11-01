@@ -44,6 +44,10 @@ void smp_entry(void){
 	for(const char *c = "AP: Hello, World\n"; *c != '\0'; c++){
 		arch_putc(*c);
 	}
+	init_ap_apic();
 	smp_cpu_booted = 1;
-	halt();
+	while(!kernel_ready){
+		__asm__ volatile("pause");
+	}
+	smp_call_kernel();
 }

@@ -18,3 +18,5 @@ int load_kernel(void);
 void migrate_system(void);
 // im outta here, kernel time
 void call_kernel(void) __attribute__((noreturn));
+// the same for the application processors (once kernel_ready is set)
+void smp_call_kernel(void) __attribute__((noreturn));
