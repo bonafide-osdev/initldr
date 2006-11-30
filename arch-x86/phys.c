@@ -22,6 +22,10 @@ static pointer *stackpg; // the page of the stack that its top is in
 static unsigned int currstackpg; // which one that is
 static unsigned int currstackidx; // the last page that was put on it
 
+// The first megabyte has no RAM here, but the screen's memory and the BIOS
+#define DEVICES_START 0xA0000
+#define DEVICES_END 0x100000
+
 extern char end[]; // (initldr's)
 
 static void clear_page(unsigned int page){
@@ -108,9 +112,10 @@ int phys_init(void){
 		*ref(i) = 1;
 	}
 
-	// What's there already is in use: the BIOS's memory, initldr and the modules
+	// What's there already is in use: the BIOS's memory, initldr and the modules.
+	// (Devices' memory, such as the screen's, isn't: a driver can ask for it)
 	for(i = 0; i < mem_bottom; i += PAGE_SIZE){
-		if(i < boot_first || i >= boot_end){
+		if((i < DEVICES_START || i >= DEVICES_END) && (i < boot_first || i >= boot_end)){
 			*ref(i) = 1;
 		}
 	}
