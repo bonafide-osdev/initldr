@@ -22,7 +22,7 @@ int paging_init(void){
 	kernel_pd = (pointer *)phys_alloc();
 	system.pd = (unsigned int)kernel_pd;
 	memset(kernel_pd, 0, PAGE_SIZE); // not present
-	kernel_pd[TABLE_ENTRIES - 1] = system.pd | PRESENT | WRITABLE; // self-referenced (so we can edit pagetables)
+	kernel_pd[INDEX(PAGE_TABLES, LEVELS)] = system.pd | PRESENT | WRITABLE; // self-referenced (so we can edit pagetables)
 	return 1;
 }
 
@@ -87,7 +87,7 @@ static void print_table(const pointer *table, unsigned int level){
 		if(!(table[i] & PRESENT)){
 			continue;
 		}
-		if(level == LEVELS && (i == TABLE_ENTRIES - 1 || i == INDEX(PHYS_REF, LEVELS) || i == INDEX(PHYS_STACK, LEVELS))){
+		if(level == LEVELS && (i == INDEX(PAGE_TABLES, LEVELS) || i == INDEX(PHYS_REF, LEVELS) || i == INDEX(PHYS_STACK, LEVELS))){
 			continue; // (that's this, and all of memory)
 		}
 		debug_printf("%s[%i] = " PTR_FMT "\n", names[level - 1], i, PTR_ARG(table[i]));

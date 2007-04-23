@@ -62,8 +62,8 @@ start:
 	call print
 
 	; This is running on a page that's in use, and so are the page tables (which
-	; are their own last one)
-	mov rax, 0xFFFFFFFFFFFFFFF8
+	; have themselves as entry 256)
+	mov rax, 0xFFFF804020100800
 	mov rax, [rax]
 	and rax, ~0xFFF
 	mov rcx, cr3
@@ -124,7 +124,7 @@ start_ap:
 	push rax ; (each one's stack is another page)
 	mov rax, rsp
 	shr rax, 12
-	sub eax, 0xFE400
+	sub eax, 0xFFFFE400
 	lock bts [rel stacks], eax
 	jc stop.halt ; (it's being used: so this isn't counted)
 	lock inc qword [rel arrived]
