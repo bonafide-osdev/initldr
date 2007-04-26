@@ -12,10 +12,10 @@ INSTALL_LIBS =
 INSTALL_HEADERS =
 INSTALL_BINS = initldr.bin
 CFLAGS += -Iinclude -Iarch-x86/include -DARCH_$(ARCH)
-CLEAN = initldr.bin initldr.elf initldr.elf.map test.bin
+CLEAN = initldr.bin initldr.elf initldr.elf.map ldrtest.bin
 
 ifeq ($(ARCH),AMD64)
-INSTALL_BINS += test.bin
+INSTALL_BINS += ldrtest.bin
 endif
 
 all: $(INSTALL_BINS)
@@ -32,6 +32,6 @@ initldr.bin: initldr.elf
 	$(Q)$(OBJCOPY) -O binary $(<) $(@)
 
 # A kernel to test it with
-test.bin: arch-$(ARCH)/test.s
+ldrtest.bin: arch-$(ARCH)/test.s
 	@echo Assembling $(<)...
 	$(Q)$(NASM) -f bin -o $(@) $(<)
