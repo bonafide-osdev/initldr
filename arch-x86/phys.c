@@ -22,6 +22,12 @@ static pointer *stackpg; // the page of the stack that its top is in
 static unsigned int currstackpg; // which one that is
 static unsigned int currstackidx; // the last page that was put on it
 
+// Nothing uses the RAM from here (to where the BIOS says that it ends) once the
+// kernel's running: what's before it has the BIOS's data, and where the other
+// processors start. A driver can ask for it, as some devices can only use memory
+// that's low, or need a lot of it together
+#define LOW_START 0x10000
+
 // The first megabyte has no RAM here, but the screen's memory and the BIOS
 #define DEVICES_START 0xA0000
 #define DEVICES_END 0x100000
@@ -113,9 +119,11 @@ int phys_init(void){
 	}
 
 	// What's there already is in use: the BIOS's memory, initldr and the modules.
-	// (Devices' memory, such as the screen's, isn't: a driver can ask for it)
+	// (Devices' memory, such as the screen's, isn't, and nor is LOW_START's)
+	unsigned int low_end = (mb_info->mem_lower * 1024) & PAGE_MASK;
 	for(i = 0; i < mem_bottom; i += PAGE_SIZE){
-		if((i < DEVICES_START || i >= DEVICES_END) && (i < boot_first || i >= boot_end)){
+		int can_ask = (i >= LOW_START && i < low_end) || (i >= DEVICES_START && i < DEVICES_END);
+		if(!can_ask && (i < boot_first || i >= boot_end)){
 			*ref(i) = 1;
 		}
 	}
