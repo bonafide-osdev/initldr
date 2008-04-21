@@ -9,7 +9,7 @@
 struct multiboot_s *mb_info;
 
 void init_multiboot(void){
-	if(!(mb_info->flags & (1 << 3))){
+	if(!(mb_info->flags & MB_MODULES)){
 		mb_info->module_count = 0; // (it doesn't say)
 	}
 }

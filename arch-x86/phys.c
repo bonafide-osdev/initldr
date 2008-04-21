@@ -88,11 +88,45 @@ static void add_page(unsigned int page){
 	stackpg[--currstackidx] = page;
 }
 
+// There's memory from start to stop that can be used, but not what's before bottom.
+// How many pages that is
+static unsigned int add_memory(unsigned long long start, unsigned long long stop, unsigned int bottom){
+	unsigned int pages = 0;
+	if(stop > 0x100000000ull){
+		stop = 0x100000000ull; // (we can't get to any more)
+	}
+	if(start < bottom){
+		start = bottom;
+	}
+	start = (start + PAGE_SIZE - 1) & ~(unsigned long long)(PAGE_SIZE - 1);
+	for(; start + PAGE_SIZE <= stop; start += PAGE_SIZE){
+		add_page(start);
+		pages++;
+	}
+	return pages;
+}
+
+// The same for all of it that the BIOS's map has
+static unsigned int add_map(unsigned int bottom){
+	unsigned int pages = 0;
+	const unsigned int stop = mb_info->mmap + mb_info->mmap_length;
+	const mmap_t *mm;
+	for(unsigned int at = mb_info->mmap; at < stop; at += mm->size + sizeof(mm->size)){
+		mm = (const mmap_t *)at;
+		unsigned long long base = ((unsigned long long)mm->base_addr_high << 32) | mm->base_addr_low;
+		unsigned long long length = ((unsigned long long)mm->length_high << 32) | mm->length_low;
+		debug_printf("memory: 0x%x:0x%x, 0x%x:0x%x bytes, is %s\n", mm->base_addr_high, mm->base_addr_low,
+			mm->length_high, mm->length_low, (mm->type == 1) ? "free" : "used");
+		if(mm->type == 1){
+			pages += add_memory(base, base + length, bottom);
+		}
+	}
+	return pages;
+}
+
 int phys_init(void){
 	/* WARNING NOT PLATFORM INDEPENDANT REPLACE ME NOW!!!! */
-	/* FIXME: Process the memory map */
 	unsigned int i;
-	unsigned int mem_top = (mb_info->mem_upper + 1024) * 1024;
 	unsigned int mem_bottom = (unsigned int)end;
 	for(i = 0; i < mb_info->module_count; i++){
 		if(mb_info->modules[i].module_end > mem_bottom){
@@ -127,10 +161,14 @@ int phys_init(void){
 			*ref(i) = 1;
 		}
 	}
-	for(i = mem_bottom; i < mem_top; i += PAGE_SIZE){
-		add_page(i);
+	unsigned int pages = 0;
+	if(mb_info->flags & MB_MMAP){
+		pages = add_map(mem_bottom);
+	}else if(mb_info->flags & MB_MEM){ // (that's only until the first hole)
+		pages = add_memory(0x100000, (mb_info->mem_upper + 1024) * 1024ull, mem_bottom);
 	}
-	return mem_bottom < mem_top;
+	debug_printf("memory: %i pages are free\n", pages);
+	return pages > 0;
 }
 
 pointer stackp(void){

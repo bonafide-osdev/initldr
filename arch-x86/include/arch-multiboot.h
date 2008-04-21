@@ -10,6 +10,20 @@ typedef struct module_s {
 	unsigned int loaded;
 } module_t;
 
+// Some memory, from the BIOS's map
+typedef struct mmap_s {
+	unsigned int size; // of the rest of this
+	unsigned int base_addr_low;
+	unsigned int base_addr_high;
+	unsigned int length_low;
+	unsigned int length_high;
+	unsigned int type; // 1: it can be used
+} mmap_t;
+
+#define MB_MEM (1 << 0) // multiboot_s's flags: it has mem_lower and mem_upper
+#define MB_MODULES (1 << 3) // the modules
+#define MB_MMAP (1 << 6) // the map
+
 typedef struct multiboot_s {
 	unsigned int flags;
 	unsigned int mem_lower;
@@ -18,6 +32,9 @@ typedef struct multiboot_s {
 	char * cmdline;
 	unsigned int module_count;
 	module_t * modules;
+	unsigned int syms[4];
+	unsigned int mmap_length; // (in bytes)
+	unsigned int mmap;
 } multiboot_t;
 
 extern struct multiboot_s * mb_info;
