@@ -19,6 +19,7 @@ struct kernel_header {
 	pointer magic;
 	pointer header; // where this is
 	pointer start; // where the kernel starts (all of these are after it's mapped)
+	pointer sdata; // where it starts to have what it can write to
 	pointer edata; // the end of what's in the module
 	pointer end; // the end of its bss
 	pointer startbp; // where the boot processor starts
@@ -51,7 +52,9 @@ int load_kernel(void){
 	}
 	debug_printf("mapping 0x%x -> " PTR_FMT "\n", mod[i].module_start, PTR_ARG(kh.start));
 	for(page = 0; page < size; page += PAGE_SIZE){
-		paging_map(kh.start + page, mod[i].module_start + page, PRESENT | WRITABLE);
+		// (its code comes first, and what it only reads)
+		int writable = kh.start + page + PAGE_SIZE > kh.sdata;
+		paging_map(kh.start + page, mod[i].module_start + page, PRESENT | (writable ? WRITABLE : 0));
 	}
 	// Its bss starts in what's left of the last page. (Modules start on pages of
 	// their own, so nothing else is there)

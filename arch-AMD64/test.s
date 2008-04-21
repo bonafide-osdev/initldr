@@ -15,6 +15,7 @@ header:
 	dq 0x64646464141110D7
 	dq header
 	dq header
+	dq header ; (it writes to its first page)
 	dq edata
 	dq end
 	dq start
