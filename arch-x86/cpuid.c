@@ -30,6 +30,10 @@ int cpuid_check_flag(unsigned int bit){
 	return (cpuid_flags >> bit) & 1;
 }
 
+unsigned int cpuid_get_flags(void){
+	return cpuid_flags;
+}
+
 int cpuid_is_64bit(void){
 	unsigned int eax = 0x80000000, ebx, ecx, edx;
 	if(!check_cpuid()){

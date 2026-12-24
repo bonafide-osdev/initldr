@@ -4,7 +4,7 @@
 # (x86, or AMD64: that's still a 32-bit program, but it starts a 64-bit kernel, and
 # shares what isn't different with x86)
 ARCH ?= x86
-C_CODE = main.c debug.c $(addprefix arch-x86/, apic.c cpuid.c debug.c init.c main.c \
+C_CODE = main.c debug.c $(addprefix arch-x86/, acpi.c apic.c cpuid.c debug.c init.c main.c \
 	memfunc.c multiboot.c phys.c) arch-$(ARCH)/virt.c
 ASM_CODE = $(addprefix arch-x86/, start.s boot_ap.s) arch-$(ARCH)/enter.s
 

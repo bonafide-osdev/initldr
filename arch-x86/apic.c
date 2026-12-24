@@ -22,7 +22,7 @@ static struct mp_flt_struct __attribute__((section("init"))) *apic_probe(unsigne
 	unsigned int *ptr;
 
 	for (ptr = (unsigned int *) base; (unsigned int) ptr < limit; ptr++) {
-		if (*ptr == MP_FLT_SIGNATURE) {
+		if (*ptr == MP_FLT_SIGNATURE && ptr[1] != 0) { // (and it has a table)
 			return (struct mp_flt_struct *)ptr;
 		}
 	}
@@ -148,14 +148,23 @@ static void apic_set_timer(void){
 
 int apic_init(void){
 	// (the BIOS can describe one that the processor doesn't have)
-	if(!cpuid_check_flag(9) || !apic_find()){
+	const struct madt *madt = cpuid_check_flag(9) ? acpi_find() : 0;
+	if(madt != 0){
+		local_apic = (void *)acpi_apic(madt);
+		debug_printf("APIC is at 0x%x (ACPI says so)\n", (unsigned int)local_apic);
+	}else if(!cpuid_check_flag(9) || !apic_find()){
 		debug_printf("No APIC found so SMP will be broken if we carry on\n");
 		return 0;
 	}
 	// local_apic is now set so we can use apic_read/write
 	apic_config(); // setup the apic
 	debug_printf("APIC: ready, moving to configure the devices\n");
-	apic_setup_devs(); // setup the apic devices (CPU's, IOAPIC's, BUS's, etc)
+	// setup the apic devices (CPU's, IOAPIC's, BUS's, etc)
+	if(madt != 0){
+		acpi_setup_devs(madt);
+	}else{
+		apic_setup_devs();
+	}
 	apic_set_timer();
 	return 1;
 }
