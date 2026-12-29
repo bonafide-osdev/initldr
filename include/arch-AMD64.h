@@ -1,6 +1,6 @@
 //              ---- arch-AMD64.h ----
 // this source code (making up part of initldr)
-// is copyright 2006 ScottNZ LTD, ALL RIGHTS RESERVED
+// is copyright 2006 Scott Parlane, ALL RIGHTS RESERVED
 // this code is covered by the BGL (BFOS Global License)
 
 // initldr isn't a 64-bit program, but the kernel is. (It's aligned like it is there)

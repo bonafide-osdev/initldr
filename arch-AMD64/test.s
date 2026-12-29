@@ -1,6 +1,6 @@
 ;                ---- test.s ----
 ;  this source code (making up part of initldr)
-;  is copyright 2006 ScottNZ LTD, ALL RIGHTS RESERVED
+;  is copyright 2006 Scott Parlane, ALL RIGHTS RESERVED
 ;  this code is covered by the BGL (BFOS Global License)
 
 ; A kernel to test initldr with, until there's a real one for AMD64. It checks what
