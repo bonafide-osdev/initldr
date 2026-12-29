@@ -54,5 +54,20 @@ struct initldr_s {
 	unsigned char irq_redirect[16]; // which pin of the ioapic each irq is on
 };
 
+// What's in the module called "screen", if GRUB has set a graphics mode. (lib's video/screen.h has it too, for programs)
+struct screen_info {
+	unsigned int size; // of this
+	unsigned int address_low; // where the screen's memory is
+	unsigned int address_high;
+	unsigned int pitch; // how many bytes each row has
+	unsigned int width;
+	unsigned int height;
+	unsigned int bits; // how many each pixel has
+	unsigned char red_at, red_bits; // where red is in a pixel, and how many bits it has
+	unsigned char green_at, green_bits;
+	unsigned char blue_at, blue_bits;
+	unsigned char pad[2];
+};
+
 void *memcpy(void *to, const void *from, unsigned int n);
 void *memset(void *s, int c, unsigned int n);

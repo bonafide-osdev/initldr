@@ -76,6 +76,31 @@ static void *info_page(void){
 	return (void *)page;
 }
 
+// If there's a graphics mode, say what it is. Returns the page that it's in, or 0
+static unsigned int describe_screen(void){
+	const multiboot_t *mb = mb_info;
+	if(!(mb->flags & MB_SCREEN) || mb->screen_type != MB_SCREEN_RGB){
+		return 0;
+	}
+	unsigned int page = phys_alloc();
+	memset((void *)page, 0, PAGE_SIZE);
+	struct screen_info *s = (struct screen_info *)page;
+	*s = (struct screen_info){
+		.size = sizeof(*s),
+		.address_low = mb->screen_low,
+		.address_high = mb->screen_high,
+		.pitch = mb->screen_pitch,
+		.width = mb->screen_width,
+		.height = mb->screen_height,
+		.bits = mb->screen_bits,
+		.red_at = mb->screen_colours[0], .red_bits = mb->screen_colours[1],
+		.green_at = mb->screen_colours[2], .green_bits = mb->screen_colours[3],
+		.blue_at = mb->screen_colours[4], .blue_bits = mb->screen_colours[5],
+	};
+	debug_printf("The screen is %i by %i, with %i bits a pixel, @ 0x%x\n", s->width, s->height, s->bits, s->address_low);
+	return page;
+}
+
 void migrate_system(void){
 	mbsys = info_page();
 	struct mb_cpu_s *kcpus = info_page();
@@ -120,6 +145,17 @@ void migrate_system(void){
 		if(used < PAGE_SIZE - 1){
 			used++; // (the '\0'. The last one is always there)
 		}
+	}
+
+	// (the x is for loader: it isn't a program)
+	static const char screen_name[] = "screen x";
+	unsigned int screen = describe_screen();
+	if(screen != 0 && mbsys->modc < PAGE_SIZE / sizeof(struct mod_s) && used + sizeof(screen_name) <= PAGE_SIZE){
+		struct mod_s *mod = &mods[mbsys->modc++];
+		mod->module_start = screen;
+		mod->module_end = screen + sizeof(struct screen_info);
+		mod->name = (unsigned int)&names[used];
+		memcpy(&names[used], screen_name, sizeof(screen_name));
 	}
 
 	// enter_kernel is running when paging starts. (It isn't writable, so that the
