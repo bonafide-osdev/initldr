@@ -1,7 +1,7 @@
 //              ---- acpi.c ----
 // this source code (making up part of initldr)
-// is copyright 2008 ScottNZ LTD, ALL RIGHTS RESERVED
-// this code is covered by the BGL (BFOS Global License)
+// is copyright 2026 Scott Parlane
+// SPDX-License-Identifier: GPL-3.0-only
 
 // What ACPI says about the processors and interrupts, which is one table (the MADT). It has all
 // the cores, where the older one (see apic.c) often only has the first of each chip, if it's there
