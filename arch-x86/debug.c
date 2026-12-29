@@ -11,7 +11,7 @@
 void debug_serial(void){
 	outportb(SERIAL_PORT + 1, 0); // Turn off interrupts
 	outportb(SERIAL_PORT + 3, 0x80); // SET DLAB ON
-	outportb(SERIAL_PORT + 0, 0x03); // 38,400 BPS (Divisor Latch Low Byte)
+	outportb(SERIAL_PORT + 0, 0x01); // 115,200 BPS, as GRUB's menu is (Divisor Latch Low Byte)
 	outportb(SERIAL_PORT + 1, 0x00); // (Divisor Latch High Byte)
 	outportb(SERIAL_PORT + 3, 0x03); // 8 Bits, No Parity, 1 Stop Bit
 	outportb(SERIAL_PORT + 2, 0xC7); // FIFO Control Register
